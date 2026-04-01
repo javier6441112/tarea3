@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Token Vault</title>
+    <meta charset="UTF-8">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7f8fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin-top: 30px;
+            font-size: 18px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        form {
+            margin-top: 10px;
+        }
+
+        textarea, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        textarea:focus, input:focus {
+            border-color: #667eea;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 8px 14px;
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        .logout {
+            float: right;
+        }
+
+        .token-box {
+            margin-top: 10px;
+            padding: 10px;
+            background: #eef1ff;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border: 1px solid #eee;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #667eea;
+            color: white;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        tr:hover {
+            background: #eef1ff;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Panel principal</h1>
+
+    <form th:action="@{/logout}" method="post" class="logout">
+        <button type="submit">Cerrar sesión</button>
+    </form>
+
+    <div class="card">
+        <h2 id="encrypt-section">Cifrar texto</h2>
+        <form th:action="@{/encrypt}" th:object="${secretForm}" method="post">
+            <textarea th:field="*{text}" rows="5"></textarea>
+            <button type="submit">Cifrar y generar token</button>
+        </form>
+
+        <div th:if="${generatedToken}" class="token-box">
+            <strong>Token generado:</strong><br>
+            <span th:text="${generatedToken}"></span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 id="decrypt-section">Descifrar con token</h2>
+        <form th:action="@{/decrypt}" th:object="${tokenForm}" method="post">
+            <input type="text" th:field="*{token}" placeholder="Ingrese el token">
+            <button type="submit">Descifrar</button>
+        </form>
+
+        <div th:if="${decryptedText}" style="margin-top:10px;">
+            <p><strong>Quién lo ingresó:</strong> <span th:text="${ownerName}"></span></p>
+            <p><strong>Texto original:</strong> <span th:text="${decryptedText}"></span></p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Mis textos cifrados</h2>
+        <ul>
+            <li th:each="msg : ${messages}">
+                <strong>Token:</strong> <span th:text="${msg.token}"></span>
+                -
+                <strong>Fecha:</strong> <span th:text="${msg.createdAt}"></span>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Historial de intentos</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Token</th>
+                <th>Quién lo ingresó</th>
+                <th>Texto original</th>
+                <th>Fecha y hora</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${history}">
+                <td th:text="${item.secretMessage.token}"></td>
+                <td th:text="${item.secretMessage.owner.username}"></td>
+                <td th:text="${item.originalText}"></td>
+                <td th:text="${item.attemptedAt}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
